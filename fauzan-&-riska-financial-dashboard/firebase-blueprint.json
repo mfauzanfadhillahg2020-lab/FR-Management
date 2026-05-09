@@ -1,0 +1,54 @@
+{
+  "entities": {
+    "Transaction": {
+      "title": "Finance Transaction",
+      "description": "A financial entry tracking income, expenditure, and assets for Fauzan and Riska.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "Description of the transaction (Uraian)"
+        },
+        "fauzanPendapatan": {
+          "type": "number",
+          "description": "Income for Fauzan"
+        },
+        "fauzanPengeluaran": {
+          "type": "number",
+          "description": "Expenditure for Fauzan"
+        },
+        "riskaPendapatan": {
+          "type": "number",
+          "description": "Income for Riska"
+        },
+        "riskaPengeluaran": {
+          "type": "number",
+          "description": "Expenditure for Riska"
+        },
+        "aset": {
+          "type": "number",
+          "description": "Asset value change or reference"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "User ID of the person who created the entry"
+        }
+      },
+      "required": ["description", "createdAt", "createdBy"]
+    }
+  },
+  "firestore": {
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Collection of all financial transactions"
+    }
+  }
+}

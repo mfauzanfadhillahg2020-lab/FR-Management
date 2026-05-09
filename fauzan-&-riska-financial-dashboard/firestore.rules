@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(data) {
+      return isSignedIn() && data.createdBy == request.auth.uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Transaction Validation
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['description', 'createdAt', 'createdBy']) &&
+             data.description is string && data.description.size() <= 500 &&
+             data.createdAt == request.time &&
+             data.createdBy == request.auth.uid &&
+             (data.get('fauzanPendapatan', 0) is number) &&
+             (data.get('fauzanPengeluaran', 0) is number) &&
+             (data.get('riskaPendapatan', 0) is number) &&
+             (data.get('riskaPengeluaran', 0) is number) &&
+             (data.get('aset', 0) is number);
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isSignedIn(); // Shared financial data
+      
+      allow create: if isSignedIn() && 
+                      isValidId(transactionId) && 
+                      isValidTransaction(incoming());
+      
+      allow update: if isOwner(existing()) && 
+                      isValidTransaction(incoming()) &&
+                      incoming().createdBy == existing().createdBy &&
+                      incoming().createdAt == existing().createdAt;
+      
+      allow delete: if isOwner(existing());
+    }
+  }
+}
